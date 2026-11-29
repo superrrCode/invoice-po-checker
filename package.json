@@ -1,0 +1,9 @@
+{
+  "name": "invoice-po-checker",
+  "version": "1.0.0",
+  "description": "Checks a supplier invoice against a purchase order and flags lines to question before paying.",
+  "private": true,
+  "scripts": { "test": "node tests/run.js" },
+  "devDependencies": { "jsdom": "^24.0.0" },
+  "license": "MIT"
+}
