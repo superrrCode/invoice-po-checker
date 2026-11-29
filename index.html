@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paurnami Jayakumar · Applied AI</title>
+<meta name="description" content="Paurnami Jayakumar builds small, practical AI tools for small businesses. Try the invoice and purchase-order checker on this page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a practical builder showing proof, not promises
+   IDEA a duplicate invoice book: white top sheet, canary carbon copy, blue carbon ink, red rubber stamps
+   PICTURE the live invoice-vs-PO checker, stamped results and the amount to query, opening mid-use
+   COLOUR white ground, ink #14172b, carbon blue #2338b8, canary #fff1a6 field, stamp red #d1202d
+   TYPE Archivo 800 display + Inter text, IBM Plex Mono for typed documents
+   LAYOUT title across the top, checker full width beneath (inputs left, result right); phone: title, result, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1118);--ink:light-dark(#14172b,#e8eaf4);--mute:light-dark(#4b5170,#a7adc6);--carbon:light-dark(#2338b8,#97a7ff);--canary:light-dark(#fff1a6,#26220f);--paper:light-dark(#ffffff,#171a25);--stamp:light-dark(#c81e2b,#ff7070);--rule:light-dark(#d8dbe7,#2d3142);--soft:light-dark(#f3f4f9,#151823)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--carbon)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding-block:12px}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.nav b{font:800 18px Archivo,sans-serif}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.nav nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:6px 0}
+.nav nav a:hover{color:var(--carbon)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px;align-items:end}
+.lead{font-size:17px;color:var(--mute);max-width:52ch}
+.lead strong{color:var(--ink);font-weight:600}
+.desk{background:var(--canary);border-block:1px solid color-mix(in srgb,var(--carbon) 18%,transparent)}
+.deskgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.panel{background:var(--paper);border:1px solid color-mix(in srgb,var(--carbon) 22%,var(--rule));border-radius:10px;padding:18px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font:500 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--carbon);background:transparent;color:var(--carbon);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--carbon);color:var(--paper)}
+.chip:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+label.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:15px;margin:12px 0 6px}
+label.lab span{font-weight:400;font-size:13px;color:var(--mute)}
+.file{font-size:13px;color:var(--carbon);cursor:pointer;text-decoration:underline}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+textarea{width:100%;min-height:190px;resize:vertical;font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;color:var(--carbon);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;white-space:pre;overflow:auto}
+details.ai{margin-top:14px;border-top:1px dashed var(--rule);padding-top:12px}
+details.ai summary{cursor:pointer;font-weight:600;min-height:32px}
+.ai p{font-size:14px;color:var(--mute);margin:6px 0}
+.ai .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.ai input{font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.blue{background:var(--carbon);color:var(--paper)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.sheet{position:relative;background:var(--paper);border-radius:10px;padding:22px 22px 20px 34px;box-shadow:0 1px 0 var(--rule),0 12px 28px -18px color-mix(in srgb,var(--ink) 45%,transparent)}
+.sheet::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:8px;background:radial-gradient(circle,var(--canary) 3px,transparent 3.5px) 0 0/8px 16px repeat-y}
+.sheethead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--rule);padding-bottom:10px}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:16px 0 4px}
+.big strong{font:800 clamp(42px,6vw,72px)/1 Archivo,sans-serif;letter-spacing:-.03em;color:var(--stamp);white-space:nowrap}
+.big.clean strong{color:var(--carbon)}
+.big span{font-size:17px;font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.facts b{color:var(--ink);font-weight:600;white-space:nowrap}
+.lines{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.lines .d{font-weight:500}
+.lines .m{font-size:13px;color:var(--mute)}
+.lines .amt{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:500}
+.flags{grid-column:1/-1;margin:2px 0 0;padding:0 0 0 18px;color:var(--stamp);font-size:14px}
+.stamp{display:inline-block;font:800 12px/1 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:2px solid currentColor;padding:5px 7px 4px;border-radius:4px;transform:rotate(-4deg);color:var(--stamp);white-space:nowrap}
+.stamp.ok{color:var(--carbon);transform:rotate(3deg)}
+.stamp.info{color:var(--mute);transform:none}
+.thunk .stamp{animation:thunk .35s ease-out both}
+@keyframes thunk{from{transform:scale(1.6) rotate(-10deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.thunk .stamp{animation:none}}
+.empty{padding:22px 0;color:var(--mute)}
+.empty b{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.note{margin-top:14px;background:var(--soft);border-radius:8px;padding:14px;font:14px/1.55 "IBM Plex Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{font-size:13px;color:var(--mute);margin-top:8px;min-height:1.4em}
+.small{font-size:13px;color:var(--mute)}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:28px;position:relative}
+.pipe::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:3px;background:var(--rule)}
+.st{position:relative;text-align:center;padding:0 8px}
+.dot{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font:800 15px Archivo,sans-serif;background:var(--paper);border:3px solid var(--ink);color:var(--ink)}
+.st.ai .dot{border-color:var(--carbon);color:var(--carbon)}
+.st.hu .dot{border-color:var(--stamp);color:var(--stamp)}
+.st h3{font-size:17px}
+.st p{font-size:14px;color:var(--mute);margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid var(--ink);margin-right:6px;vertical-align:-1px}
+.key .a i{border-color:var(--carbon)}
+.key .h i{border-color:var(--stamp)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 56px;align-items:start}
+.split .intro p{margin-top:12px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:28px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.card .tag{font-size:13px;font-weight:600;color:var(--carbon)}
+.card .tag.team{color:var(--mute)}
+.card .tag.plan{color:var(--stamp)}
+.card p{font-size:15px;color:var(--mute)}
+.card .stack{font-size:13px;color:var(--ink)}
+.card a{font-size:14px;font-weight:600;margin-top:auto}
+.alt-band{background:var(--soft)}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.sched time{font:800 26px/1 Archivo,sans-serif;color:var(--carbon);white-space:nowrap}
+.sched h3{font-size:18px}
+.sched p{font-size:15px;color:var(--mute);margin-top:4px}
+.measure{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:12px}
+.measure div{border-left:3px solid var(--stamp);padding:4px 0 4px 12px;font-size:14px;color:var(--mute)}
+.measure b{display:block;color:var(--ink);font-size:15px}
+.agenda{list-style:none;margin:20px 0 0;padding:0}
+.agenda li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--rule)}
+.agenda span{font-weight:600;color:var(--stamp);white-space:nowrap;font-variant-numeric:tabular-nums}
+.take{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:20px}
+.take ul{margin:10px 0 0;padding-left:20px}
+.take li{margin:6px 0;color:var(--mute)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:18px;margin-top:24px}
+.rules p{color:var(--mute);font-size:15px;margin-top:6px}
+dl.f{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;font-size:15px}
+dl.f dt{color:var(--mute)}
+dl.f dd{margin:0;font-weight:500}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(min-width:861px){textarea{min-height:250px}}
+@media(max-width:860px){.deskgrid,.split,.hero .wrap{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
+@media(max-width:600px){textarea,.chip{font-size:16px}.pipe{grid-template-columns:minmax(0,1fr);gap:14px}.pipe::before{left:27px;right:auto;top:0;bottom:0;width:3px;height:auto}.st{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;text-align:left;align-items:center}.dot{margin:0}.sched li{grid-template-columns:minmax(0,1fr);gap:6px}.sheet{padding:18px 16px 16px 28px}.sheet::before{left:8px}.nav nav{gap:2px 14px}}
+</style>
+</head>
+<body>
+<header class="nav band"><div class="wrap"><b>Paurnami Jayakumar</b><nav aria-label="Sections"><a href="#checker">Try the checker</a><a href="#work">Work</a><a href="#community-day">Community day</a><a href="#workshop">Workshop</a><a href="#about">About</a></nav></div></header>
+
+<section class="band hero"><div class="wrap">
+<h1>I build small AI tools that catch the paperwork mistakes small businesses pay for.</h1>
+<p class="lead">Below is one you can use right now. Paste a purchase order and the supplier's invoice and it shows <strong>which lines to question before you pay</strong>, then writes the note to the vendor. Rules do the maths. AI only reads messy text and drafts the wording, and a person approves every payment.</p>
+</div></section>
+
+<section class="band desk" id="checker"><div class="wrap deskgrid">
+<div class="panel inputs">
+<div class="presets" role="group" aria-label="Examples" id="presets"></div>
+<label class="lab" for="po">Purchase order <label class="file">Load .txt or .csv<input type="file" id="poFile" accept=".txt,.csv,text/plain"></label></label>
+<textarea id="po" spellcheck="false" aria-describedby="sampleNote"></textarea>
+<label class="lab" for="inv">Supplier invoice <label class="file">Load .txt or .csv<input type="file" id="invFile" accept=".txt,.csv,text/plain"></label></label>
+<textarea id="inv" spellcheck="false"></textarea>
+<p class="small" id="sampleNote">Examples use invented suppliers and figures. Edit anything; results update as you type. Nothing leaves your browser unless you use an AI step.</p>
+<details class="ai" id="aiBox">
+<summary>AI steps (optional)</summary>
+<p id="aiState">Checking for an AI model on this page…</p>
+<div id="keyRow" hidden>
+<p>To use OpenAI instead, paste an API key. It stays in this tab's memory and is sent only to api.openai.com.</p>
+<div class="row"><input id="key" type="password" autocomplete="off" placeholder="sk-…" aria-label="OpenAI API key"><input id="model" value="gpt-5-mini" aria-label="Model name"></div>
+</div>
+<div class="actions"><button class="btn blue" id="aiRead" type="button">Read invoice with AI</button></div>
+<p class="status" id="aiMsg" role="status"></p>
+</details>
+</div>
+<div class="result">
+<div class="sheet" id="sheet" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<div class="split">
+<div class="intro"><h2>Rules where money is involved. AI where language is messy.</h2>
+<p>Comparing quantities and prices is arithmetic, so the checker never asks a model to do it. Models are good at reading an emailed invoice or writing a polite note, so that is where they are used. Every flag shows its working, and nothing gets paid automatically.</p></div>
+<div>
+<div class="pipe" aria-label="How the checker works">
+<div class="st ai"><div class="dot">1</div><div><h3>Read</h3><p>Pull line items from a table, CSV or free-text email</p></div></div>
+<div class="st"><div class="dot">2</div><div><h3>Match</h3><p>Pair invoice lines with PO lines despite different wording</p></div></div>
+<div class="st"><div class="dot">3</div><div><h3>Check</h3><p>Price, quantity, line maths, extras and the stated total</p></div></div>
+<div class="st ai"><div class="dot">4</div><div><h3>Draft</h3><p>Write the query to the vendor, with each amount</p></div></div>
+<div class="st hu"><div class="dot">5</div><div><h3>Approve</h3><p>Staff decide what to dispute and what to pay</p></div></div>
+</div>
+<div class="key"><span class="a"><i></i>AI step, optional</span><span><i></i>Plain rules in the browser</span><span class="h"><i></i>Always a person</span></div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt-band" id="work"><div class="wrap">
+<h2>What I have built and what I am building</h2>
+<p class="lead" style="margin-top:12px">Each item says plainly whether it is mine, a team effort or still planned.</p>
+<div class="cards">
+<article class="card"><span class="tag">Live on this page</span><h3>Invoice and purchase-order checker</h3><p>Reads two documents, matches lines even when the supplier words them differently, and flags price changes, extra quantities, surcharges and arithmetic slips. It totals the amount to query and drafts the vendor note.</p><p class="stack">JavaScript, fuzzy text matching, optional Claude or OpenAI calls</p><a href="https://github.com/superrrCode/invoice-po-checker">View code on GitHub</a></article>
+<article class="card"><span class="tag">Public repository</span><h3>Smart troubleshooting chatbot</h3><p>A Python chatbot that walks people through device problems, with modules for Wi-Fi, battery, overheating and performance, plus a Tkinter desktop interface.</p><p class="stack">Python, Tkinter</p><a href="https://github.com/superrrCode/smart-troubleshooting-chatbot">View code on GitHub</a></article>
+<article class="card"><span class="tag">Public repository</span><h3>AI resume analyser</h3><p>Reviews a resume, gives feedback and suggests improvements so applicants can see what to fix before they apply.</p><p class="stack">Python</p><a href="https://github.com/superrrCode/AIresumeAnalyser-PROJECT">View code on GitHub</a></article>
+<article class="card"><span class="tag">Independent work</span><h3>AI-assisted product research</h3><p>A repeatable way of using AI to compare products with long ingredient lists: set the criteria, pull the data into comparable fields, then check claims against sources before deciding. No client, no time savings claimed.</p><p class="stack">Prompt design, structured comparison, verification</p></article>
+<article class="card"><span class="tag team">Team project</span><h3>ZenGuard AI</h3><p>A final-year system that detects stress from wearable sensor data and pairs it with a support chatbot. Teammates led the build. I led the presentation, explaining the system to people who don't work in tech.</p><p class="stack">Arduino sensors, Random Forest, Firebase, Flutter, Gemini</p></article>
+<article class="card"><span class="tag plan">Planned, my own build</span><h3>ZenGuard 2.0</h3><p>A rebuild I am doing myself. It adds answers drawn from vetted support resources and an agent that spots stress patterns over time, with a person kept in charge of anything sensitive.</p><p class="stack">Retrieval-augmented generation, LLM agents</p></article>
+</div>
+</div></section>
+
+<section class="band" id="community-day"><div class="wrap split">
+<div class="intro"><h2>A first community day with a local distributor</h2>
+<p>This is how I'd spend a first day with a small manufacturer or wholesaler. It's a plan, not a past engagement. Purchasing paperwork is a good place to start because mistakes there cost real money, and owners can check the results for themselves.</p>
+<div class="measure">
+<div><b>Minutes per invoice</b>Timed by hand first, then again with the new check</div>
+<div><b>Issues caught</b>Each one confirmed against the source documents</div>
+<div><b>Used unaided</b>Staff run it the following week without me</div>
+</div></div>
+<ol class="sched">
+<li><time>9:00</time><div><h3>Follow one order end to end</h3><p>Sit with the owner and whoever pays the bills. Trace a real order from purchase order to delivery to invoice to payment.</p></div></li>
+<li><time>10:30</time><div><h3>Choose one leak</h3><p>Pick a single check that is costly, repetitive and easy to verify, such as invoices against POs or supplier quote comparisons.</p></div></li>
+<li><time>11:30</time><div><h3>Build it with their own tools</h3><p>Use ChatGPT and the spreadsheet or accounting export they already have. No new software to buy, and nothing they can't open themselves.</p></div></li>
+<li><time>14:00</time><div><h3>Test on last month's invoices</h3><p>Run it on documents staff have already checked by hand. Record what it catches and what it misses.</p></div></li>
+<li><time>15:30</time><div><h3>Hand it over</h3><p>Leave a one-page guide. Agree on what a person must always approve, and what data should never be pasted into a tool.</p></div></li>
+<li><time>16:30</time><div><h3>Set the follow-up</h3><p>Write down today's baseline and agree a 30-day check-in to see whether it is still being used.</p></div></li>
+</ol>
+</div></section>
+
+<section class="band alt-band" id="workshop"><div class="wrap split">
+<div class="intro"><h2>Monthly workshop: paperwork that checks itself</h2>
+<p>A 90-minute hands-on session for owners and office staff, planned around the checker above. Everyone brings one real invoice with private details removed.</p>
+<ol class="agenda">
+<li><span>0:00</span><div>Where small businesses lose money on paperwork: overcharges, surcharges, short shipments</div></li>
+<li><span>0:15</span><div>Live demo: matching a purchase order and an invoice in ChatGPT, then checking the answer</div></li>
+<li><span>0:35</span><div>Hands-on: each person builds a reusable checking prompt or spreadsheet for their own invoices</div></li>
+<li><span>1:10</span><div>What not to paste, when to double-check and when to call the vendor</div></li>
+<li><span>1:25</span><div>One change each person will try this week</div></li>
+</ol></div>
+<div class="take"><h3>Everyone leaves with</h3><ul><li>A checking prompt they wrote and tested on their own document</li><li>A one-page checklist for invoices, quotes and delivery notes</li><li>A short list of data that should stay out of AI tools</li><li>A way to time the task before and after, so they can see if it helped</li></ul>
+<h3 style="margin-top:22px">How I work</h3>
+<div class="rules">
+<div><b>Business problem first</b><p>Start from the task that costs time or money, not from a feature of the tool.</p></div>
+<div><b>Show the working</b><p>Every flag links back to the source line, so staff can check it in seconds.</p></div>
+<div><b>Leave them independent</b><p>Success means the team keeps using it and improving it without me.</p></div>
+</div></div>
+</div></section>
+
+<section class="band" id="about"><div class="wrap split">
+<div class="intro"><h2>About me</h2>
+<p>I'm a Computer Science and Engineering student focused on applied generative AI: tools and agents that do a real job for real people. I like problems where the result can be measured and where the person using the tool stays in charge.</p>
+<p>This site and the checker were built with AI pair-programming. That's the same way I'd help a business owner build their own tools, and I can explain how every part works.</p></div>
+<dl class="f">
+<dt>Study</dt><dd>B.Tech, Computer Science and Engineering, Mar Baselios College of Engineering and Technology, Thiruvananthapuram (2026 batch)</dd>
+<dt>Based in</dt><dd>Kerala, India</dd>
+<dt>Focus</dt><dd>Applied GenAI, AI agents, business workflow tools</dd>
+<dt>Email</dt><dd><a href="mailto:paurnamijayakumar240@gmail.com">paurnamijayakumar240@gmail.com</a></dd>
+<dt>Code</dt><dd><a href="https://github.com/superrrCode">github.com/superrrCode</a></dd>
+</dl>
+</div></section>
+
+<footer class="band"><div class="wrap"><span>Paurnami Jayakumar · <a href="mailto:paurnamijayakumar240@gmail.com">paurnamijayakumar240@gmail.com</a></span><span>The checker's example data is invented. No client work is claimed on this page.</span></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const PRESETS={
+pack:{label:'Packaging supplier',po:`PURCHASE ORDER PO-2291
+Vendor: Northline Packaging Supply
+Date: 2026-10-06
+
+SKU      Description                     Qty   Unit
+BX-1218  Corrugated box 12x12x8, kraft   400   0.86
+TP-48C   Packing tape 48mm clear         60    2.15
+BW-12R   Bubble wrap roll 12in x 175ft   12    18.40
+LB-46T   Thermal labels 4x6 (roll/250)   20    9.75
+SV-PAL   Pallet delivery                 1     45.00`,inv:`INVOICE #NL-88417   Ref PO-2291
+Northline Packaging Supply
+
+Item                              Qty   Price    Amount
+Corrugated Box 12x12x8 Kraft      400   0.92     368.00
+Tape, packing 48mm clr            72    2.15     154.80
+Bubble Wrap 12" x 175'            12    18.40    220.80
+Thermal Labels 4x6 250/roll       20    9.75     197.00
+Pallet delivery                   1     45.00    45.00
+Fuel surcharge                    1     38.50    38.50
+
+Subtotal                                         1024.10`},
+bakery:{label:'Bakery flour order',po:`PURCHASE ORDER 0417
+Vendor: Valley Mill Foodservice
+
+Bread flour 50 lb bag          10   31.20
+Unsalted butter 36 lb case     2    142.00
+Granulated sugar 50 lb         4    38.90
+Instant yeast 1 lb             6    7.45`,inv:`Invoice 55102 / PO 0417
+Valley Mill Foodservice
+
+Bread Flour, 50lb bag         10   31.20   312.00
+Butter unsalted 36lb cs       2    142.00  284.00
+Sugar granulated 50lb         4    38.90   155.60
+Yeast instant 1lb             6    7.45    44.70
+
+Total                                     796.30`},
+email:{label:'Emailed bill (needs AI)',po:`PURCHASE ORDER CB-3310
+Vendor: Harbor Cup and Lid Co.
+
+16 oz kraft hot cups (case of 500)   30   41.00
+Lids for 16 oz cups (box of 1000)    12   18.50
+Cup sleeves, plain (case of 1000)    4    26.00`,inv:`Hi team, here's the bill for order CB-3310.
+
+We shipped 30 cases of the 16oz kraft hot cups at $43.50 a case, and 12 boxes of lids at $18.50 each. Sleeves are backordered, so they're not on this one. We also added our usual delivery fee of $25.
+
+Total due: $1,552.00`}
+};
+
+const ABBR={clr:'clear',cs:'case',cse:'case',pk:'pack',pkg:'pack',pcs:'piece',ea:'each',w:'with',blk:'black',wht:'white',lbs:'lb',ctn:'carton'};
+function norm(s){
+  return s.toLowerCase()
+    .replace(/(\d)\s*(?:"|in\b|inch(?:es)?\b)/g,'$1in')
+    .replace(/(\d)\s*(?:'|ft\b|feet\b)/g,'$1ft')
+    .replace(/(\d)\s+(lbs?|oz|kg|g|mm|cm|ml|l)\b/g,'$1$2')
+    .replace(/[^a-z0-9.]+/g,' ').split(' ')
+    .map(t=>t.replace(/^\.+|\.+$/g,''))
+    .map(t=>ABBR[t]??t)
+    .map(t=>/^[a-z]{4,}s$/.test(t)&&!t.endsWith('ss')?t.slice(0,-1):t)
+    .filter(t=>t&&!['of','the','and','for','a'].includes(t));
+}
+function bigrams(s){const o=new Map();for(let i=0;i<s.length-1;i++){const b=s.slice(i,i+2);o.set(b,(o.get(b)||0)+1)}return o}
+function sim(a,b){
+  const A=new Set(a),B=new Set(b);if(!A.size||!B.size)return 0;
+  let inter=0;A.forEach(t=>{if(B.has(t))inter++});
+  const jac=inter/(A.size+B.size-inter);
+  const x=bigrams([...A].sort().join(' ')),y=bigrams([...B].sort().join(' '));
+  let m=0,tx=0,ty=0;x.forEach((v,k)=>{tx+=v;m+=Math.min(v,y.get(k)||0)});y.forEach(v=>ty+=v);
+  const dice=tx+ty?2*m/(tx+ty):0;
+  return .65*jac+.35*dice;
+}
+const NUM=/^-?\$?[\d,]*\.?\d+$/;
+const toNum=t=>parseFloat(t.replace(/[$,()]/g,''));
+function parse(text){
+  const items=[];let total=null;
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.replace(/\t/g,' ').trim();if(!line)continue;
+    const toks=line.split(/\s+/),nums=[];
+    while(toks.length&&NUM.test(toks[toks.length-1]))nums.unshift(toNum(toks.pop()));
+    if(!nums.length)continue;
+    const rest=toks.join(' ').replace(/[\s,:;|–—-]+$/,'');
+    if(/\b(sub\s*-?total|total|amount due|balance due)\b/i.test(rest)){total=nums[nums.length-1];continue}
+    if(nums.length<2||!/[a-z]{2}/i.test(rest))continue;
+    let sku=null,desc=rest;const m=desc.match(/^([A-Z0-9]{1,6}-[A-Z0-9-]+|[A-Z]{1,5}\d[A-Z0-9-]*)\s+(.*)$/);
+    if(m&&/[a-z]{2}/i.test(m[2])){sku=m[1];desc=m[2]}
+    const n=nums.slice(-3);
+    items.push({sku,desc,qty:n[0],price:n[1],amount:n.length>2?n[2]:null,toks:norm(desc)});
+  }
+  return{items,total};
+}
+function compare(po,inv){
+  const cand=[];
+  inv.items.forEach((it,i)=>po.items.forEach((p,j)=>{const s=it.sku&&p.sku&&it.sku===p.sku?1:sim(it.toks,p.toks);if(s>=.45)cand.push({i,j,s})}));
+  cand.sort((a,b)=>b.s-a.s);
+  const im=new Map(),pu=new Set();
+  for(const c of cand){if(im.has(c.i)||pu.has(c.j))continue;im.set(c.i,c);pu.add(c.j)}
+  let risk=0,billed=0;
+  const rows=inv.items.map((it,i)=>{
+    const amt=it.amount??r2(it.qty*it.price);billed+=amt;
+    const flags=[],c=im.get(i),p=c?po.items[c.j]:null;
+    if(it.amount!=null){const d=r2(it.amount-it.qty*it.price);if(Math.abs(d)>=.01)flags.push({t:`Line maths: ${it.qty} × ${money(it.price)} is ${money(r2(it.qty*it.price))}, but ${money(it.amount)} was billed`,v:d})}
+    if(!p)flags.push({t:'Not on the purchase order',v:amt});
+    else{
+      const dp=r2(it.price-p.price),dq=r2(it.qty-p.qty);
+      if(Math.abs(dp)>=.005)flags.push({t:`Unit price ${money(it.price)} vs ${money(p.price)} agreed on the PO`,v:r2(dp*it.qty)});
+      if(Math.abs(dq)>0)flags.push({t:dq>0?`Billed for ${it.qty}, but only ${p.qty} were ordered`:`Billed for ${it.qty} of the ${p.qty} ordered`,v:r2(dq*p.price)});
+    }
+    flags.forEach(f=>{if(f.v>0)risk+=f.v});
+    return{it,p,s:c?.s,amt,flags};
+  });
+  const missing=po.items.filter((p,j)=>!pu.has(j));
+  const poTotal=r2(po.items.reduce((s,p)=>s+p.qty*p.price,0));
+  billed=r2(billed);
+  const totalOff=inv.total!=null&&Math.abs(inv.total-billed)>=.01?r2(inv.total-billed):0;
+  if(totalOff>0)risk+=totalOff;
+  return{rows,missing,risk:r2(risk),billed,poTotal,stated:inv.total,totalOff};
+}
+function refs(poT,invT){
+  const g=(t,re)=>{const m=t.match(re);return m?m[1]:''};
+  return{
+    inv:g(invT,/invoice\s*(?:no\.?|number)?\s*#?\s*([A-Z0-9][\w-]*\d[\w-]*)/i),
+    po:(g(invT,/\b(PO[\s#:-]*[A-Z0-9][\w-]*\d[\w-]*)/i)||g(poT,/\b(PO[\s#:-]*[A-Z0-9][\w-]*\d[\w-]*)/i)).replace(/\s+/g,' ')||((x=>x?'PO '+x:'')(g(poT,/order\s+#?\s*([A-Z0-9][\w-]*\d[\w-]*)/i)||g(invT,/order\s+#?\s*([A-Z0-9][\w-]*\d[\w-]*)/i))),
+    vendor:g(poT,/vendor:\s*(.+)/i).trim()
+  };
+}
+let last=null,noteText='',thunk=false;
+function draft(res,rf){
+  const lines=[];
+  res.rows.forEach(r=>r.flags.forEach(f=>{if(f.v>0)lines.push(`- ${r.it.desc}: ${f.t.charAt(0).toLowerCase()+f.t.slice(1)} (${money(f.v)})`)}));
+  if(res.totalOff>0)lines.push(`- The invoice total is ${money(res.stated)}, but the lines add up to ${money(res.billed)} (${money(res.totalOff)})`);
+  const who=rf.vendor?`${rf.vendor} team`:'there';
+  const ref=[rf.inv&&`invoice ${rf.inv}`,rf.po&&`our ${rf.po}`].filter(Boolean).join(' for ')||'your latest invoice';
+  return `Hi ${who},\n\nThank you for ${ref}. Before we pay, could you look at these lines?\n\n${lines.join('\n')}\n\nTogether these come to ${money(res.risk)}. Could you send a corrected invoice, or let us know if we've missed a change to the order?\n\nThanks,`;
+}
+function render(){
+  const poT=$('#po').value,invT=$('#inv').value;
+  const po=parse(poT),inv=parse(invT),rf=refs(poT,invT),el=$('#sheet');
+  const head=`<div class="sheethead"><span>${rf.vendor?esc(rf.vendor):'Supplier'}</span><span>${rf.inv?'Invoice '+esc(rf.inv):'Invoice'}${rf.po?' · '+esc(rf.po):''}</span></div>`;
+  if(!po.items.length||!inv.items.length){
+    const which=!po.items.length&&!inv.items.length?'either document':!po.items.length?'the purchase order':'the invoice';
+    const free=inv.items.length===0&&invT.trim().length>40;
+    el.innerHTML=head+`<div class="empty"><p><b>No line items found in ${which}.</b></p><p style="margin-top:8px">${free?'This invoice looks like free text, such as an email. The rules reader needs a line per item ending in quantity and price. Open <b>AI steps</b> on the left to have a model turn it into a table you can check.':'Put each item on its own line, ending with its quantity and unit price (and the line amount if there is one).'}</p></div>`;
+    last=null;return;
+  }
+  const res=compare(po,inv);last={res,rf};
+  const matched=res.rows.filter(r=>r.p).length;
+  const big=res.risk>0?`<div class="big"><strong>${money(res.risk)}</strong><span>to question before paying</span></div>`:`<div class="big clean"><strong>${money(0)}</strong><span>to question. The invoice matches the PO.</span></div>`;
+  const facts=`<div class="facts"><span>Invoice <b>${money(res.stated??res.billed)}</b></span><span>PO value <b>${money(res.poTotal)}</b></span><span>Lines matched <b>${matched} of ${res.rows.length}</b></span></div>`;
+  const rows=res.rows.map(r=>{
+    const bad=r.flags.some(f=>f.v>0),under=!bad&&r.flags.length;
+    const st=bad?'<span class="stamp">Check</span>':under?'<span class="stamp info">Note</span>':'<span class="stamp ok">Matched</span>';
+    const m=r.p?`Matched to PO line ${r.p.sku?esc(r.p.sku)+' ':''}“${esc(r.p.desc)}” · ${Math.round(r.s*100)}% wording match`:'No matching PO line';
+    const fl=r.flags.length?`<ul class="flags">${r.flags.map(f=>`<li>${esc(f.t)}${f.v?` (${f.v>0?'+':''}${money(f.v)})`:''}</li>`).join('')}</ul>`:'';
+    return`<li><div><div class="d">${esc(r.it.desc)}</div><div class="m">${m}</div></div><span class="amt">${money(r.amt)}</span>${st}${fl}</li>`;
+  }).join('');
+  const miss=res.missing.map(p=>`<li><div><div class="d">${esc(p.desc)}</div><div class="m">Ordered ${p.qty} × ${money(p.price)}, not on this invoice. It may be backordered.</div></div><span class="amt">${money(0)}</span><span class="stamp info">Not billed</span></li>`).join('');
+  const tot=res.totalOff?`<li><div><div class="d">Invoice total</div><div class="m">Stated ${money(res.stated)}, lines add up to ${money(res.billed)}</div></div><span class="amt">${money(res.totalOff)}</span><span class="stamp">Check</span></li>`:'';
+  noteText=res.risk>0?draft(res,rf):'';
+  const act=res.risk>0?`<div class="actions"><button class="btn" id="mk" type="button">Show vendor note</button><button class="btn alt" id="cp" type="button" hidden>Copy note</button><button class="btn blue" id="pol" type="button" hidden>Rewrite with AI</button></div><div class="note" id="note" hidden></div><p class="status" id="noteMsg" role="status"></p>`:'';
+  el.innerHTML=head+big+facts+`<ul class="lines${thunk?' thunk':''}">${rows}${miss}${tot}</ul>`+act;
+  thunk=false;
+  if(res.risk>0){
+    $('#mk').onclick=()=>{const n=$('#note');n.textContent=noteText;n.hidden=false;$('#cp').hidden=false;$('#pol').hidden=!aiReady();$('#mk').hidden=true};
+    $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#note').textContent);$('#noteMsg').textContent='Copied.'}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents($('#note'));s.removeAllRanges();s.addRange(r);$('#noteMsg').textContent='Selected. Press Ctrl+C or ⌘C to copy.'}};
+    $('#pol').onclick=polish;
+  }
+}
+
+let sampleFn=null;
+const aiReady=()=>!!sampleFn||$('#key').value.trim().length>20;
+async function callLLM(prompt){
+  if(sampleFn){const r=await sampleFn(prompt,{modelTier:'quick'});return r.text}
+  const key=$('#key').value.trim();if(!key)throw new Error('Add an API key first.');
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:$('#model').value.trim()||'gpt-5-mini',messages:[{role:'user',content:prompt}]})});
+  if(!r.ok)throw new Error('OpenAI returned '+r.status+'. Check the key and model name.');
+  const j=await r.json();return j.choices?.[0]?.message?.content||'';
+}
+function setAIState(){
+  $('#aiState').textContent=sampleFn?'Claude is available on this page. Your first request will ask for permission.':'No built-in model on this host.';
+  $('#keyRow').hidden=!!sampleFn;
+}
+async function aiRead(){
+  const msg=$('#aiMsg'),btn=$('#aiRead');
+  if(!aiReady()){msg.textContent='Add an OpenAI API key above, or open this page on claude.ai.';return}
+  btn.disabled=true;msg.textContent='Reading the invoice…';
+  try{
+    const t=await callLLM(`Extract the line items from this supplier invoice. Return only JSON, no commentary, in this shape: {"items":[{"description":string,"qty":number,"unit_price":number,"amount":number|null}],"total":number|null}. Include fees and surcharges as items with qty 1. Use numbers without currency symbols. Do not invent items that are not in the text.\n\nINVOICE:\n"""\n${$('#inv').value}\n"""`);
+    const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+    if(!Array.isArray(j.items)||!j.items.length)throw new Error('No items came back.');
+    const w=Math.max(12,...j.items.map(i=>String(i.description).length))+2;
+    const L=j.items.map(i=>{let d=String(i.description).replace(/\s+/g,' ').trim();if(/\d$/.test(d))d+=' ·';const q=+i.qty,p=+i.unit_price,a=i.amount==null?r2(q*p):+i.amount;return d.padEnd(w)+String(q).padEnd(6)+p.toFixed(2).padEnd(9)+a.toFixed(2)});
+    const keep=$('#inv').value.split('\n').filter(l=>/invoice|order|\bPO\b/i.test(l)).slice(0,1);
+    $('#inv').value=[...keep,'(Read by AI from free text. Check it against the original.)','','Item'.padEnd(w)+'Qty   Price    Amount',...L,'',j.total!=null?'Total'.padEnd(w+15)+(+j.total).toFixed(2):''].join('\n');
+    msg.textContent='Done. The invoice box now holds a table the rules can check. Compare it with the original before relying on it.';thunk=true;render();
+  }catch(e){msg.textContent='That did not work: '+(e.message||'unknown error')}
+  btn.disabled=false;
+}
+async function polish(){
+  const m=$('#noteMsg'),b=$('#pol');b.disabled=true;m.textContent='Rewriting…';
+  try{
+    const t=await callLLM(`Rewrite this note to a supplier so it is friendly, clear and firm. Keep every amount and line exactly as given and keep it under 130 words. Use plain text with no subject line and no placeholders, ending with "Thanks,".\n\n${$('#note').textContent}`);
+    if(t.trim()){$('#note').textContent=t.trim();m.textContent='Rewritten by AI. Check the amounts before sending.'}
+  }catch(e){m.textContent='That did not work: '+(e.message||'unknown error')}
+  b.disabled=false;
+}
+
+function load(k){
+  const p=PRESETS[k];$('#po').value=p.po;$('#inv').value=p.inv;$('#aiMsg').textContent='';
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===k));
+  if(k==='email'){$('#aiBox').open=true}
+  thunk=true;render();
+}
+$('#presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>load(c.dataset.k));
+let tm;const onType=()=>{clearTimeout(tm);tm=setTimeout(render,250)};
+$('#po').addEventListener('input',onType);$('#inv').addEventListener('input',onType);
+const readFile=(inp,ta)=>inp.addEventListener('change',()=>{const f=inp.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{ta.value=String(fr.result).replace(/,/g,'  ');thunk=true;render()};fr.readAsText(f);inp.value=''});
+readFile($('#poFile'),$('#po'));readFile($('#invFile'),$('#inv'));
+$('#aiRead').onclick=aiRead;
+$('#key').addEventListener('input',()=>{const p=$('#pol');if(p&&!$('#note').hidden)p.hidden=!aiReady()});
+setAIState();
+load('pack');
+if(window.claude&&typeof window.claude.use==='function'){
+  window.claude.use('sample').then(s=>{if(s){sampleFn=s;setAIState()}}).catch(()=>{});
+}
+window.__test={parse,compare,norm,sim,refs,draft,PRESETS};
+}
+</script>
+</body>
+</html>
