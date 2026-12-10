@@ -88,10 +88,6 @@ The tests check the three built-in examples: a packaging invoice with four probl
 - Compare supplier quotes side by side
 - Read PDF invoices directly
 
-## How it was built
-
-I built this with AI pair-programming (Claude). That is the same way I would help a small business owner build their own tools.
-
 ## License
 
 MIT
