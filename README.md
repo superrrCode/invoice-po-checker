@@ -4,6 +4,17 @@ A small tool that compares a supplier's invoice with the purchase order (PO) it 
 
 It is also my portfolio page: `index.html` is the whole site, and the checker sits at the top of it.
 
+[![CI](https://github.com/superrrCode/invoice-po-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/superrrCode/invoice-po-checker/actions)
+
+![Checker flagging $90.30 on a sample invoice](docs/invoice-po-checker.png)
+
+```mermaid
+flowchart LR
+  P[Purchase order] --> M[Match lines]
+  I[Invoice] --> M
+  M --> C[Check price, quantity, maths] --> F[Flags and draft note] --> H[Person decides]
+```
+
 ## Why I built it
 
 Small businesses often pay invoices without checking every line against what they ordered. The common mistakes are:
