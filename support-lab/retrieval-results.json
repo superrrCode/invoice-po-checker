@@ -1,0 +1,99 @@
+{
+  "existing": {
+    "baseline": {
+      "correct": 20,
+      "total": 24,
+      "answerable_correct": 12,
+      "answerable": 16,
+      "abstention_correct": 8,
+      "unanswerable": 8,
+      "mean_ms": 0.058,
+      "failures": [
+        {
+          "question": "Can I return an item after three weeks?",
+          "expected": "Return window",
+          "actual": null
+        },
+        {
+          "question": "Can I return a gift card?",
+          "expected": "Items that cannot be returned",
+          "actual": "Return shipping cost"
+        },
+        {
+          "question": "Money back how soon?",
+          "expected": "Refund timing",
+          "actual": null
+        },
+        {
+          "question": "I want to send this thing back",
+          "expected": "Return window",
+          "actual": null
+        }
+      ]
+    },
+    "candidate": {
+      "correct": 22,
+      "total": 24,
+      "answerable_correct": 14,
+      "answerable": 16,
+      "abstention_correct": 8,
+      "unanswerable": 8,
+      "mean_ms": 0.076,
+      "failures": [
+        {
+          "question": "Can I return an item after three weeks?",
+          "expected": "Return window",
+          "actual": null
+        },
+        {
+          "question": "How do I cancel an order?",
+          "expected": "Cancelling an order",
+          "actual": null
+        }
+      ]
+    }
+  },
+  "new_fixture": {
+    "baseline": {
+      "correct": 6,
+      "total": 10,
+      "answerable_correct": 3,
+      "answerable": 6,
+      "abstention_correct": 3,
+      "unanswerable": 4,
+      "mean_ms": 0.032,
+      "failures": [
+        {
+          "question": "Can I send this item back?",
+          "expected": "Return window",
+          "actual": "Refund timing"
+        },
+        {
+          "question": "What does postage cost?",
+          "expected": "Shipping charges",
+          "actual": "Return shipping cost"
+        },
+        {
+          "question": "What is the refund timing and warranty?",
+          "expected": null,
+          "actual": "Refund timing"
+        },
+        {
+          "question": "Can I pay on delivery?",
+          "expected": "Payment methods",
+          "actual": "Changing the delivery address"
+        }
+      ]
+    },
+    "candidate": {
+      "correct": 10,
+      "total": 10,
+      "answerable_correct": 6,
+      "answerable": 6,
+      "abstention_correct": 4,
+      "unanswerable": 4,
+      "mean_ms": 0.048,
+      "failures": []
+    }
+  }
+}
