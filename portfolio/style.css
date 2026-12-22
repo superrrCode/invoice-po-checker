@@ -24,3 +24,15 @@ button{justify-self:start;font:inherit;background:var(--blue);color:#fff;border:
 .result{margin-top:16px;background:var(--sheet);padding:4px 16px;border-left:6px solid var(--blue)}
 #score{font-size:30px}
 @media(max-width:560px){form{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px}
+.facts dt{font-weight:700}.facts dd{margin:0}
+h3{font-size:19px;margin:24px 0 6px}
+.demo{background:var(--sheet);border:2px solid var(--ink);border-radius:6px;padding:0 16px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{background:none;color:var(--blue);border:1px solid var(--blue);padding:5px 12px;font-size:15px}
+#chat{grid-template-columns:1fr}
+#chat label{grid-column:1/-1}
+#out{margin-top:16px;border-left:6px solid var(--pass);padding:0 14px}
+#out.handoff{border-color:var(--stop);background:var(--stopbg)}
+#verdict{font-weight:700;margin-bottom:0}
+#steps{color:var(--soft);font-size:15px;padding-left:20px}
