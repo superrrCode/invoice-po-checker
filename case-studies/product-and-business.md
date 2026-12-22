@@ -1,5 +1,5 @@
-# Product and business decision memo
-**Status:** portfolio work sample; no customer, production user or revenue claims.
+# Product decision memo: retrieval reliability and account qualification
+Offline evaluation and proposed pilot. No customer or revenue outcomes have been measured.
 
 ## Product problem — support agent reliability
 
@@ -21,12 +21,3 @@ The existing support agent must answer accurate shop-policy questions while refu
 LeadOS addresses manually collected, duplicate-prone account records. The current prototype has transparent rules, sticky opt-out, domain deduplication and review before exporting outreach drafts. Public source discovery, LLM extraction, verification and CRM synchronization are planned, not implemented.
 
 Ideal pilot customer: a small B2B service business with a recurring list-research workflow. Record time per qualified account, duplicates, verified signal precision and approval rate before and after a pilot. Avoid email automation; review drafts manually. An example ROI sensitivity model: 100 accounts/week × two minutes hypothetically saved = 200 minutes/week. At an assumed ₹300/hour labor value that would be ₹1,000/week gross labor value, before any service costs. This is illustrative, not a measured business result.
-
-## Hiring evidence and rationale
-
-- [SigNoz AI GTM Engineer](https://jobs.ashbyhq.com/signoz/f4273207-6f44-40cc-81b0-b1d8b288dc45): enrichment, scoring, CRM automation and correctness.
-- [Confer Solutions Junior AI Engineer](https://confersolutions.ai/careers/junior-ai-engineer): building end-to-end, debugging, MCP and personal ownership.
-- [Quantrolab AI/ML Intern](https://quantrolab.com/jobs/ai-ml-intern.html): retrieval quality, evaluation, latency and cost.
-- [Ascendo AI Solutions Intern](https://www.ascendo.ai/careers/ai-solutions-engineer-presales-intern-india): proof of value, discovery, integration and ROI.
-- [BrixiAI Founder’s Office Intern](https://brixi.ai/careers/founders-office-intern): research and evidence-backed decisions.
-These listings informed design priorities; this memo is not an eligibility or vacancy-status verification.
