@@ -18,6 +18,14 @@ def finish_task(task_id:int,token:str,result:dict)->dict:
     queue.finish(task_id,token,result)
     return {'recorded':True}
 @server.tool()
+def heartbeat_task(task_id:int,token:str,lease_seconds:int=30)->dict:
+    """Extend the lease while still working on a task."""
+    return {'lease_until':queue.heartbeat(task_id,token,lease_seconds)}
+@server.tool()
+def fail_task(task_id:int,token:str,error:str,retry:bool=True)->dict:
+    """Report a failed attempt; the task is retried while attempts remain."""
+    return {'state':queue.fail(task_id,token,error,retry)}
+@server.tool()
 def list_tasks()->list[dict]:
     """Inspect queue state, excluding lease credentials."""
     return queue.list()

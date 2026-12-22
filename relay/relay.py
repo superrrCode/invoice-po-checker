@@ -77,6 +77,28 @@ class Queue:
             state='review' if r['requires_review'] else 'done'
             db.execute('UPDATE tasks SET state=?, result=? WHERE id=?',(state,data,i))
             self._event(db,i,'completed',now)
+    def _held(self,db,i,token,now):
+        """Return the task only if this token still holds a live lease on it."""
+        r=db.execute('SELECT * FROM tasks WHERE id=?',(i,)).fetchone()
+        if not r or not token or r['token']!=token or r['state']!='running' or r['lease_until']<=now:
+            raise Conflict('Lease is not held by this token')
+        return r
+    def heartbeat(self,i,token,lease_seconds=30):
+        """Extend a live lease so a long task is not handed to someone else."""
+        if not 0<lease_seconds<=3600: raise ValueError('Invalid lease')
+        with self.tx() as db:
+            now=self.clock(); self._held(db,i,token,now)
+            db.execute('UPDATE tasks SET lease_until=? WHERE id=?',(now+lease_seconds,i))
+            return now+lease_seconds
+    def fail(self,i,token,error,retry=True):
+        """Report a failure. Requeue while attempts remain, otherwise mark the task dead."""
+        if not isinstance(error,str) or not error.strip() or type(retry) is not bool: raise ValueError('Describe the failure')
+        with self.tx() as db:
+            now=self.clock(); r=self._held(db,i,token,now)
+            state='queued' if retry and r['attempts']<r['max_attempts'] else 'dead'
+            db.execute('UPDATE tasks SET state=?,token=NULL,lease_until=NULL WHERE id=?',(state,i))
+            self._event(db,i,'failed',now,{'error':error[:500],'state':state})
+            return state
     def review(self,i,approve):
         if type(approve) is not bool: raise ValueError('Approval must be boolean')
         with self.tx() as db:

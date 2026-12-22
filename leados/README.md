@@ -24,3 +24,7 @@ A pilot would measure time per qualified account, duplicate rate, evidence verif
 - Independent evaluation set and comparison against a baseline.
 - A hosted demo with authentication and safe secret storage (the included web server is local-only, not hardened for public hosting).
 - A genuine user-led pilot and measured outcomes.
+
+## Source check
+
+"Check source" fetches the page and looks for the quoted words. A supplied link scores 10 points; a quote found on the page scores 40. Private network addresses are refused. Finding the words shows the page says them, not that the statement is true or recent. Pages that build their text with JavaScript will not match.
