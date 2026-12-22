@@ -1,0 +1,24 @@
+{
+  "synthetic_tasks": 300,
+  "workers": 8,
+  "duplicate_submissions_collapsed": 300,
+  "abandoned_leases_recovered": 30,
+  "stale_completion_attempts_rejected": 30,
+  "review_gated": 60,
+  "expected_review_gated": 60,
+  "correct_results": 300,
+  "unique_completion_events": 300,
+  "finalized": 300,
+  "worker_completion_counts": [
+    46,
+    66,
+    52,
+    27,
+    30,
+    6,
+    27,
+    46
+  ],
+  "elapsed_seconds": 0.3436,
+  "throughput_tasks_per_second": 873.03
+}
