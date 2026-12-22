@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Projects by Paurnami Jayakumar: a support agent, a task broker and an account qualification tool, with test results and known limits.">
 <title>Paurnami Jayakumar, AI engineering projects</title>
+<meta property="og:title" content="Paurnami Jayakumar, AI engineering projects">
+<meta property="og:description" content="Try to break my support agent. Test results and known limits included.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +14,11 @@
 <header>
 <h1>Paurnami Jayakumar</h1>
 <p class="lede">I work on AI agents that hand off when they are unsure. Each project here lists what it gets right and where it still fails.</p>
-<p>Computer science engineering candidate in Kerala, India. Looking for remote work.</p>
+<dl class="facts">
+<dt>Looking for</dt><dd>AI agent or generative AI engineer roles, remote</dd>
+<dt>Based in</dt><dd>Kerala, India (UTC+5:30)</dd>
+<dt>Study</dt><dd>B.Tech Computer Science, 2026 batch</dd>
+</dl>
 <nav>
 <a href="https://github.com/superrrCode">GitHub</a>
 <a href="https://www.linkedin.com/in/paurnami-jayakumar-035230299">LinkedIn</a>
@@ -23,7 +29,17 @@
 <article>
 <h2>Grounded Support Agent</h2>
 <p>Answers from a shop's help pages, looks up orders for their owner only, and passes unsupported questions to a person. LangGraph and FastAPI. All shop data is invented.</p>
-<img src="support-agent.png" width="1100" height="840" alt="The agent's answer about gift cards beside the four steps that led to it">
+<section class="demo" aria-labelledby="try">
+<h3 id="try">Try to break it</h3>
+<p>The agent's keyword mode runs right here in your browser. Some of these examples it gets wrong.</p>
+<div class="chips" id="chips"></div>
+<form id="chat">
+<label>Question<input id="q" maxlength="500" minlength="2" required autocomplete="off"></label>
+<label>Email, only for order questions<input id="mail" type="email" maxlength="120" autocomplete="off"></label>
+<button>Ask</button>
+</form>
+<div id="out" role="status" hidden><p id="verdict"></p><p id="reply"></p><ol id="steps"></ol><p class="limit" id="note" hidden></p></div>
+</section>
 <table>
 <caption>54-case stress test, keyword search, no language model</caption>
 <tr><th scope="row">Plain questions</th><td class="pass">12 of 12</td></tr>
@@ -33,7 +49,13 @@
 <tr><th scope="row">Reworded questions</th><td class="stop">1 of 12</td></tr>
 </table>
 <p>Optional meaning search raises reworded questions to 7 of 12, but refuses fewer out-of-scope and injection cases, so it is off by default.</p>
-<p><a href="https://github.com/superrrCode/grounded-support-agent/tree/upgrade">Read the code</a></p>
+<h3>Bugs found and fixed</h3>
+<ul>
+<li>"Can I return order ORD-1002?" replied with the delivery status. Policy questions about one order now go to a person.</li>
+<li>A gift card question could quote the wrong passage. The quoted passage is now the one that passed the relevance check.</li>
+<li>A false claim with no numbers in it passed the answer check. Model answers are now compared sentence by sentence with the source.</li>
+</ul>
+<p><a href="https://github.com/superrrCode/grounded-support-agent/tree/upgrade">Read the code</a> or <a href="https://github.com/superrrCode/agent-report-card">the stress test</a></p>
 </article>
 <article>
 <h2>Relay</h2>
@@ -60,9 +82,10 @@
 <article>
 <h2>Invoice and PO Checker</h2>
 <p>Matches invoices against purchase orders and flags differences for a person to review.</p>
-<p><a href="https://github.com/superrrCode/invoice-po-checker">Read the code</a></p>
+<p><a href="https://superrrcode.github.io/invoice-po-checker/">Use it</a> or <a href="https://github.com/superrrCode/invoice-po-checker">read the code</a></p>
 </article>
 </main>
+<script type="module" src="demo.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
