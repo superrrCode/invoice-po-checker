@@ -1,6 +1,6 @@
-# Relay — durable coordination for competing AI workers (prototype)
+# Relay: a durable task broker
 
-**Problem:** when two independent assistants share a job-search or business workflow, a spreadsheet alone cannot make claiming work atomic. A disconnected worker may return after its assignment expires. Retried requests can also produce duplicate drafts or conflicting records.
+Concurrent workers need to claim work without duplicating it. A spreadsheet cannot guarantee atomic claims, and a worker returning after its lease expires must not overwrite a newer result.
 
 Relay is a local task broker with a real MCP adapter. It coordinates task state; it deliberately does not send email, submit jobs, call a model, or perform any outside action. The queue stores data and results in SQLite; an operator reviews drafts independently.
 
@@ -26,14 +26,14 @@ python -m unittest -v
 python chaos.py
 python mcp_server.py ./relay.db
 ```
-The last command starts stdio MCP (not an HTTP service). On a local MCP-capable host point the server command to the Python executable with absolute paths to mcp_server.py and a shared relay.db. Two independent local processes can connect to the same file. The test suite demonstrates a real two-client MCP handoff using SDK client subprocesses. ChatGPT and Claude account-level integrations are **not** configured or verified; connecting each host may require different support or an authenticated remote deployment.
+The last command starts stdio MCP (not an HTTP service). On a local MCP-capable host point the server command to the Python executable with absolute paths to mcp_server.py and a shared relay.db. Two independent local processes can connect to the same file. The test suite demonstrates a real two-client MCP handoff using SDK client subprocesses. Hosted assistant integrations have not been configured or tested. Remote use requires authenticated transport.
 
 Reviewer: `python review.py relay.db list` / `python review.py relay.db approve 1` / `python review.py relay.db reject 1` / `python review.py relay.db audit 1`. The MCP tools intentionally omit approval. This is a local trust boundary, not multi-tenant access control; a client with arbitrary filesystem access can bypass it.
 
 ## Evaluation
 `chaos.py` creates a fresh database, submits 300 synthetic tasks twice, simulates 30 abandoned leases using a controllable clock, then launches 8 concurrent threads. Every result is attempted twice, and all stale tokens are tested. 60 of the tasks require local review. All expected results are deterministic and checked; no model is called. See benchmark.json for the measured run and test-results.txt for the complete suite. Measured throughput concerns the local queue and a trivial fixture computation only, not LLM or external-service latency. The clock is simulated for recovery, so these numbers do not measure real outage duration.
 
-## Example real use case (not yet connected)
+## Example workflow (integration pending)
 A research agent enqueues a company/role record with a stable deduplication key; a verifier claims and validates it; the operator reviews the result before an application is prepared. Keep personal data and credentials out of a public repo and all benchmark fixtures synthetic.
 
 ## Next milestones
@@ -43,4 +43,3 @@ A research agent enqueues a company/role record with a stable deduplication key;
 - Reviewer dashboard and public demo with synthetic data only.
 - Tests across Windows/Linux plus secure deployment guide. This repo has not been independently audited, publicly hosted, or market-validated.
 
-The implementation is AI-assisted. A portfolio owner should disclose that, run it personally, explain the trade-offs and make/verify an independent contribution before claiming project ownership.
