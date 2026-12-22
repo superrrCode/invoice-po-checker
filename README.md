@@ -4,8 +4,8 @@ Three small, reproducible engineering studies covering task coordination, retrie
 
 | Project | Design | Results |
 | --- | --- | --- |
-| [Relay](relay/) | SQLite task broker with atomic claims, lease fencing and an MCP adapter | 11 tests; 300 synthetic tasks completed |
-| [LeadOS](leados/) | Local account qualification and CRM workflow with evidence, deduplication and approval | 10 tests |
+| [Relay](relay/) | SQLite task broker with atomic claims, lease fencing and an MCP adapter | 14 tests; 300 synthetic tasks completed |
+| [LeadOS](leados/) | Local account qualification and CRM workflow with evidence, deduplication, source checks and approval | 14 tests |
 | [Support retrieval lab](support-lab/) | Offline comparison of lexical and phrase-expanded retrieval | 20/24 → 22/24 correct; 8/8 abstentions retained |
 
 The [product decision memo](case-studies/product-and-business.md) explains release criteria and the proposed pilot for LeadOS. The [browser demo](portfolio/) illustrates account scoring with fictional inputs.

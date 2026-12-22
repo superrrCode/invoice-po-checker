@@ -3,6 +3,7 @@ import re
 import sqlite3
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
+from verify import fetch_text, quote_on_page
 
 def normalize_domain(value):
     value=str(value).strip().lower()
@@ -12,12 +13,14 @@ def normalize_domain(value):
         raise ValueError('Enter a valid company domain')
     return domain
 
-def qualify(row):
+def qualify(row, verified=None):
     source=str(row.get('source','')).strip()
     evidence=str(row.get('evidence','')).strip()
     if not evidence or urlsplit(source).scheme not in ('https','http') or not urlsplit(source).hostname:
         return {'score':0,'reasons':[]}
-    reasons=[('Documented business signal',40)]
+    # A link alone proves little: full points need the quote to be found on the page.
+    if verified is None: verified=bool(row.get('verified'))
+    reasons=[('Quote found on source page',40) if verified else ('Source link supplied, not checked',10)]
     if str(row.get('industry','')).lower() in ('software','saas','ecommerce','retail'):
         reasons.append(('Target industry',25))
     if 10 <= int(row.get('employees',0)) <= 500:
@@ -31,9 +34,11 @@ class CRM:
         self.db=sqlite3.connect(path)
         self.db.row_factory=sqlite3.Row
         self.db.executescript("""
-        CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY, domain TEXT UNIQUE NOT NULL, company TEXT NOT NULL, industry TEXT NOT NULL, employees INTEGER NOT NULL, evidence TEXT NOT NULL, source TEXT NOT NULL, score INTEGER NOT NULL, opted_out INTEGER NOT NULL DEFAULT 0, stage TEXT NOT NULL, draft TEXT NOT NULL DEFAULT '');
+        CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY, domain TEXT UNIQUE NOT NULL, company TEXT NOT NULL, industry TEXT NOT NULL, employees INTEGER NOT NULL, evidence TEXT NOT NULL, source TEXT NOT NULL, score INTEGER NOT NULL, opted_out INTEGER NOT NULL DEFAULT 0, stage TEXT NOT NULL, draft TEXT NOT NULL DEFAULT '', verified INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL, action TEXT NOT NULL, at TEXT NOT NULL);
         """)
+        if 'verified' not in [c[1] for c in self.db.execute('PRAGMA table_info(accounts)')]:
+            with self.db: self.db.execute('ALTER TABLE accounts ADD COLUMN verified INTEGER NOT NULL DEFAULT 0')
     def _log(self,i,action):
         self.db.execute('INSERT INTO audit(account_id,action,at) VALUES(?,?,?)',(i,action,datetime.now(timezone.utc).isoformat()))
     def upsert(self,row):
@@ -45,22 +50,34 @@ class CRM:
         if employees<0: raise ValueError('Headcount must be nonnegative')
         evidence=str(row.get('evidence','')).strip()
         source=str(row.get('source','')).strip()
-        score=qualify(dict(row,industry=industry,employees=employees))['score']
         opt=int(str(row.get('opt_out',False)).lower() in ('1','true','yes'))
         prior=self.db.execute('SELECT * FROM accounts WHERE domain=?',(d,)).fetchone()
         if prior: opt=max(opt,prior['opted_out'])
+        # A check stays valid only while the quote and link it checked are unchanged.
+        verified=bool(prior) and prior['verified'] and (prior['evidence'],prior['source'])==(evidence,source)
+        score=qualify(dict(row,industry=industry,employees=employees),verified=bool(verified))['score']
         new=(company,industry,employees,evidence,source,score,opt)
         with self.db:
             if prior:
                 i=prior['id']
                 old=tuple(prior[k] for k in ('company','industry','employees','evidence','source','score','opted_out'))
                 if new!=old:
+                    self.db.execute('UPDATE accounts SET verified=? WHERE id=?',(int(bool(verified)),i))
                     self.db.execute("UPDATE accounts SET company=?,industry=?,employees=?,evidence=?,source=?,score=?,opted_out=?,stage=?,draft='' WHERE id=?",(*new,'Suppressed' if opt else 'Research',i))
                     self._log(i,'Account updated and draft invalidated')
             else:
                 i=self.db.execute('INSERT INTO accounts(domain,company,industry,employees,evidence,source,score,opted_out,stage) VALUES(?,?,?,?,?,?,?,?,?)',(d,*new,'Suppressed' if opt else 'Research')).lastrowid
                 self._log(i,'Account imported')
         return i
+    def verify(self,i,fetch=fetch_text):
+        r=self._get(i)
+        if not r['evidence'] or not r['source']: raise ValueError('Evidence and source are required')
+        found=quote_on_page(r['evidence'],fetch(r['source']))
+        score=qualify(dict(r),verified=found)['score']
+        with self.db:
+            self.db.execute("UPDATE accounts SET verified=?,score=?,draft='',stage=? WHERE id=?",(int(found),score,'Suppressed' if r['opted_out'] else 'Research',i))
+            self._log(i,'Quote found on source' if found else 'Quote not found on source')
+        return found
     def list(self):
         return [dict(r) for r in self.db.execute('SELECT * FROM accounts ORDER BY score DESC, company')]
     def _get(self,i):

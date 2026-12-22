@@ -8,6 +8,22 @@ class QueueTests(unittest.TestCase):
         self.path=str(pathlib.Path(self.d.name)/'test.db')
         self.now=100
         self.q=Queue(self.path,clock=lambda:self.now)
+    def test_heartbeat_keeps_a_long_task(self):
+        i=self.q.submit('task',{}); a=self.q.claim('a',lease_seconds=5)
+        self.now+=4; self.q.heartbeat(i,a['token'],lease_seconds=5)
+        self.now+=4
+        self.assertIsNone(self.q.claim('b'))
+        self.q.finish(i,a['token'],{'ok':True})
+    def test_heartbeat_cannot_revive_an_expired_lease(self):
+        i=self.q.submit('task',{}); a=self.q.claim('a',lease_seconds=5)
+        self.now+=6
+        with self.assertRaises(Conflict): self.q.heartbeat(i,a['token'])
+    def test_failure_retries_then_dies(self):
+        i=self.q.submit('task',{},max_attempts=2)
+        a=self.q.claim('a'); self.assertEqual(self.q.fail(i,a['token'],'timeout'),'queued')
+        with self.assertRaises(Conflict): self.q.finish(i,a['token'],{})
+        b=self.q.claim('b'); self.assertEqual(self.q.fail(i,b['token'],'timeout'),'dead')
+        self.assertIsNone(self.q.claim('c'))
     def test_duplicate_submission(self):
         self.assertEqual(self.q.submit('job-1',{'role':'AI Engineer'}),self.q.submit('job-1',{'role':'AI Engineer'}))
         self.assertEqual(len(self.q.list()),1)

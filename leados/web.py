@@ -16,6 +16,7 @@ def render(crm,token='',error=''):
         info=qualify(r)
         reasons=' · '.join(f'{e(k)} +{n}' for k,n in info['reasons'])
         controls='' if r['opted_out'] or not r['score'] else action(r['id'],'draft','Prepare draft')
+        if r['source'] and r['evidence'] and not r['verified']: controls+=action(r['id'],'verify','Check source')
         if r['stage']=='Draft review': controls+=action(r['id'],'approve','Approve for export')
         draft=f'<details open><summary>Outreach draft</summary><div class="draft">{e(r["draft"])}</div></details>' if r['draft'] else ''
         cards.append(f'<article><div class="line"><div><strong>{e(r["company"])}</strong><div class="muted">{e(r["domain"])} · {e(r["stage"])}</div></div><span class="score">{r["score"]}</span></div><p class="small">{e(r["evidence"])}<br><span class="muted">{e(r["source"])}</span></p><p class="small">{reasons or "No qualified evidence"}</p>{controls}{draft}</article>')
@@ -51,6 +52,8 @@ def serve(path='leados.db',port=8765):
                 if not secrets.compare_digest(p.get('csrf',''),token): self.reply('Forbidden',403);return
                 act=p.get('action')
                 if act=='upsert': crm.upsert(p)
+                elif act=='verify':
+                    if not crm.verify(int(p['id'])): raise ValueError('That quote was not found on the source page')
                 elif act=='draft': crm.draft(int(p['id']))
                 elif act=='approve': crm.approve(int(p['id']))
                 else: raise ValueError('Unknown action')

@@ -8,8 +8,8 @@ class Tests(unittest.TestCase):
         self.assertEqual(qualify(dict(self.row,evidence=''))['score'],0)
     def test_score_explained(self):
         r=qualify(self.row)
-        self.assertEqual(r['score'],100)
-        self.assertEqual(sum(x[1] for x in r['reasons']),100)
+        self.assertEqual(r['score'],70)
+        self.assertEqual(sum(x[1] for x in r['reasons']),70)
     def test_upsert_deduplicates_domain(self):
         a=self.crm.upsert(self.row)
         b=self.crm.upsert(dict(self.row,domain='https://acme.example/'))
