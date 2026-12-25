@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can I apply?</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#141a26;--mut:#5b6475;--line:#dde1e8;--acc:#1f5eff;--yes:#13753d;--no:#b3261e;--maybe:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:28px 18px}h1{margin:0 0 4px;font-size:30px}p{margin:6px 0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:14px}select,input[type=number],textarea{width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:200px}.chk{font-weight:400;margin-top:10px}
+button{font:inherit;font-weight:600;border-radius:8px;padding:10px 18px;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:#fff;margin:12px 8px 0 0}
+button.alt{background:#fff;color:var(--acc)}
+.verdict{font-size:26px;font-weight:700}.yes{color:var(--yes)}.no{color:var(--no)}.unclear{color:var(--maybe)}
+.item{border-top:1px solid var(--line);padding:12px 0 2px}.tag{font-weight:700}
+blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--ink)}
+</style></head><body><main>
+<h1>Can I apply?</h1>
+<p>Paste a job post. See whether anything in it rules you out, and the exact line that says so.</p>
+<p>Early demo: it looks for common phrases and can miss things. Read the post before you decide.</p>
+<div class="card"><div class="grid">
+<label>Your country<select id="country"><option>India</option><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option><option>Germany</option></select></label>
+<label>Years of full-time experience<input id="years" type="number" min="0" value="0"></label>
+<label>Study status<select id="study"><option value="completed">Course finished, degree not yet awarded</option><option value="student">Currently studying</option><option value="degree">Degree awarded</option></select></label>
+</div>
+<label class="chk"><input type="checkbox" id="anyHours" checked> I can work other time zones</label>
+<label class="chk"><input type="checkbox" id="weekends"> I can work weekends</label>
+<label class="chk"><input type="checkbox" id="relocate"> I can relocate or work from an office</label>
+</div>
+<div class="card"><label>Job post<textarea id="job" placeholder="Paste the full job description here"></textarea></label>
+<button id="go">Check this job</button><button class="alt" id="ex">Try an example post</button></div>
+<div class="card" id="res" hidden aria-live="polite"></div>
+</main>
+<script>
+const COUNTRIES = [
+ ["India",/\b(india|indian)\b/i],["United States",/\b([Uu]nited [Ss]tates|USA?)(?![A-Za-z])/],["Canada",/\bcanad(a|ian)\b/i],
+ ["United Kingdom",/\b(united kingdom|UK|britain)\b/],["European Union",/\b(EU|europe|european union)\b/],["Australia",/\baustralian?\b/i],["Germany",/\bgermany\b/i]];
+const SOFT=/\b(preferred|nice to have|a plus|bonus|ideally)\b/i;
+
+function lines(text){return text.replace(/\b(U\.S\.A|U\.S)\./g,m=>m.replace(/\./g,"")).split(/\n+|(?<=[.!?;])\s+/).map(s=>s.trim()).filter(Boolean)}
+
+function check(text,me){
+ const out=[]; let locationSeen=false;
+ const add=(rule,status,line,why,ask)=>out.push({rule,status:(status==="no"&&SOFT.test(line))?"unclear":status,line,why,ask});
+ for(const l of lines(text)){
+  // Country and work permission
+  const named=COUNTRIES.filter(([,re])=>re.test(l)).map(([n])=>n);
+  const limit=/\b(must (be )?(based|located|reside|live)|(based|located|residing) in|only|residents?|authori[sz]ed to work|work authori[sz]ation|right to work|eligible to work|remote (in|within|[-,(]))/i.test(l);
+  if(/\b(worldwide|work from anywhere|anywhere in the world|globally remote)\b/i.test(l)){locationSeen=true;add("Country","yes",l,"The post says you can work from anywhere.")}
+  else if(limit&&named.length){locationSeen=true;
+    if(named.includes(me.country))add("Country","yes",l,"Your country is named.");
+    else add("Country","no",l,"This line limits the job to "+named.join(", ")+".","Do you hire remote candidates based in "+me.country+"?")}
+  else if(limit&&/authori[sz]|right to work|eligible to work/i.test(l)){locationSeen=true;add("Work permission","unclear",l,"It asks for work permission but names no country.","Which country's work permission do you need?")}
+  // Experience
+  const ex=l.match(/(\d+)\s*(?:\+|(?:-|–|to)\s*\d+\+?)?\s*(?:years?|yrs?)/i);
+  if(ex&&/experience|exp\b|working|industry|professional/i.test(l)){const n=+ex[1];
+    add("Experience",me.years>=n?"yes":"no",l,"Asks for at least "+n+" year(s). You have "+me.years+".",me.years>=n?"":"Will you consider freshers with strong projects?")}
+  else if(/\b(freshers?|entry[- ]level|new grads?|no (prior )?experience)\b/i.test(l))add("Experience","yes",l,"Open to people starting out.");
+  // Relocation and office
+  if(/\b(relocat\w+|on-?site|hybrid|in[- ]office)\b/i.test(l)&&!/\bno (relocation|on-?site|office)\b|fully remote|100% remote/i.test(l)){
+    if(!me.relocate)add("Relocation or office","no",l,"You can only work remotely.","Can this role be done fully remotely?")}
+  // Hours and weekends
+  if(/\bweekends?\b/i.test(l)&&!/\bno weekend/i.test(l)&&!me.weekends)add("Weekends","no",l,"You are not available on weekends.","Is weekend work required or optional?");
+  if(/\b(EST|EDT|PST|PDT|CST|CET|GMT|Eastern|Pacific|US (business )?hours|time ?zone|night shift|overlap)\b/.test(l))
+    add("Hours",me.anyHours?"yes":"unclear",l,me.anyHours?"You can work other time zones.":"Check that these hours work for you.",me.anyHours?"":"How many hours of overlap do you need?")
+  // Study status
+  if(/\b(currently enrolled|rising senior|penultimate|enrolled (as|in))\b/i.test(l))add("Study status",me.study==="student"?"yes":"unclear",l,"Asks for someone who is still studying.","Can recent course completers apply?");
+  else if(/\b(bachelor|b\.?tech|degree|master|graduat\w+)/i.test(l))add("Study status",me.study==="degree"?"yes":"unclear",l,"Mentions a degree or graduation requirement.","Is an awarded degree required at the time of applying?");
+ }
+ if(!locationSeen)out.push({rule:"Country",status:"unclear",line:"",why:"The post does not say which countries it hires from.",ask:"Do you hire remote candidates based in "+me.country+"?"});
+ const verdict=out.some(x=>x.status==="no")?"no":out.some(x=>x.status==="unclear")?"unclear":"yes";
+ return {verdict,out};
+}
+
+const $=id=>document.getElementById(id);
+const EXAMPLE="Junior AI Engineer (Remote)\nWe are a remote-first team building support tools.\nYou must be based in the United States or Canada.\n2+ years of professional experience with Python.\nSome overlap with Eastern time is expected.\nA bachelor's degree is preferred.";
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function run(){
+ const box=$("res");box.hidden=false;box.textContent="";
+ const text=$("job").value.trim();
+ if(!text){box.appendChild(el("p","Paste a job post first."));return}
+ const r=check(text,{country:$("country").value,years:+$("years").value||0,study:$("study").value,anyHours:$("anyHours").checked,weekends:$("weekends").checked,relocate:$("relocate").checked});
+ const head={yes:"You can apply",no:"You can't apply as it's written",unclear:"Unclear: ask before you spend time"}[r.verdict];
+ box.appendChild(el("div",head,"verdict "+r.verdict));
+ const order={no:0,unclear:1,yes:2},name={no:"Blocker",unclear:"Check",yes:"OK"};
+ r.out.sort((a,b)=>order[a.status]-order[b.status]).forEach(x=>{const d=el("div","","item");
+  d.appendChild(el("div",name[x.status]+" · "+x.rule,"tag "+x.status));
+  if(x.line)d.appendChild(el("blockquote",x.line));d.appendChild(el("p",x.why));
+  if(x.ask&&x.status!=="yes")d.appendChild(el("p","Ask the recruiter: "+x.ask));box.appendChild(d)});
+}
+$("go").onclick=run;$("ex").onclick=()=>{$("job").value=EXAMPLE;run()};
+</script></body></html>
