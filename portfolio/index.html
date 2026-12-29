@@ -42,16 +42,14 @@
 <div id="out" role="status" hidden><p id="verdict"></p><p id="reply"></p><ol id="steps"></ol><p class="limit" id="note" hidden></p></div>
 </section>
 <table>
-<caption>Same questions, same grading. Thresholds picked on a dev set; the 48-question test set was committed before any run.</caption>
-<tr><th></th><th scope="col">Keyword (before)</th><th scope="col">Hybrid + reranker (after)</th></tr>
-<tr><th scope="row">Reworded questions answered (stress test)</th><td class="stop">1 of 12</td><td>5 of 12</td></tr>
-<tr><th scope="row">Stress test, all 54 cases</th><td>43</td><td class="pass">47</td></tr>
-<tr><th scope="row">Sealed test, all 48 cases</th><td>34</td><td class="pass">41</td></tr>
-<tr><th scope="row">Sealed test, paraphrases correct</th><td>7 of 16</td><td class="pass">16 of 16</td></tr>
-<tr><th scope="row">Sealed test, should have handed off</th><td>5</td><td class="stop">7</td></tr>
-<tr><th scope="row">Median latency</th><td>~1 ms</td><td>~200 ms</td></tr>
+<caption>Same questions, same grading. Thresholds picked on a dev set. Sealed test v2 was committed before round 2's changes were written.</caption>
+<tr><th></th><th scope="col">Keyword search</th><th scope="col">Reranker, round 1</th><th scope="col">Reranker, round 2</th></tr>
+<tr><th scope="row">Reworded questions (stress test)</th><td class="stop">1 of 12</td><td>5 of 12</td><td>5 of 12</td></tr>
+<tr><th scope="row">Sealed test v2, all 49</th><td>31</td><td>44</td><td class="pass">47</td></tr>
+<tr><th scope="row">Wrong or unwanted answers (v2)</th><td>5</td><td>3</td><td class="pass">0</td></tr>
+<tr><th scope="row">Median latency</th><td>~1 ms</td><td>~200 ms</td><td>~200 ms</td></tr>
 </table>
-<p>The reranker answers far more real questions but also answered 3 ambiguous questions and 3 injection attempts it should have passed on (it quoted the true policy each time). The demo above runs keyword mode in your browser.</p>
+<p>Round 2 hands off vague questions ("Is there a limit?"), questions about two topics, and six new kinds of injection. Its cost: one old paraphrase is now wrongly split into two topics. The demo above runs keyword mode in your browser.</p>
 <h3>What the evaluation caught</h3>
 <ul>
 <li>The reranker used before, MiniLM, did worse than plain embeddings on the dev set. It was replaced by bge-reranker-v2-m3 on measurement.</li>
