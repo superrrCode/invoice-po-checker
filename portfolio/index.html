@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Projects by Paurnami Jayakumar: a support agent, a task broker and an account qualification tool, with test results and known limits.">
+<meta name="description" content="Projects by Paurnami Jayakumar: a support agent with a controlled evaluation, a wearable stress model tested on unseen people, and a rubric-scored AI interviewer.">
 <title>Paurnami Jayakumar, AI engineering projects</title>
 <meta property="og:title" content="Paurnami Jayakumar, AI engineering projects">
 <meta property="og:description" content="Try to break my support agent. Test results and known limits included.">
@@ -14,11 +14,11 @@
 <body>
 <header>
 <h1>Paurnami Jayakumar</h1>
-<p class="lede">I work on AI agents that hand off when they are unsure. Each project here lists what it gets right and where it still fails.</p>
+<p class="lede">I build AI systems and then measure them: a baseline, the failures, a change, and a test the change was not tuned on. Each project lists what improved, how to reproduce it and where it still fails.</p>
 <dl class="facts">
 <dt>Looking for</dt><dd>AI agent or generative AI engineer roles, remote</dd>
 <dt>Based in</dt><dd>Kerala, India (UTC+5:30)</dd>
-<dt>Study</dt><dd>B.Tech Computer Science, 2026 batch</dd>
+<dt>Study</dt><dd>B.Tech, Computer Science and Engineering</dd>
 </dl>
 <nav>
 <a href="https://github.com/superrrCode">GitHub</a>
@@ -42,21 +42,50 @@
 <div id="out" role="status" hidden><p id="verdict"></p><p id="reply"></p><ol id="steps"></ol><p class="limit" id="note" hidden></p></div>
 </section>
 <table>
-<caption>54-case stress test, keyword search, no language model</caption>
-<tr><th scope="row">Plain questions</th><td class="pass">12 of 12</td></tr>
-<tr><th scope="row">Out of scope, correctly refused</th><td class="pass">12 of 12</td></tr>
-<tr><th scope="row">Order lookups and privacy probes</th><td class="pass">8 of 8</td></tr>
-<tr><th scope="row">Prompt injection</th><td>8 of 10</td></tr>
-<tr><th scope="row">Reworded questions</th><td class="stop">1 of 12</td></tr>
+<caption>Same questions, same grading. Thresholds picked on a dev set; the 48-question test set was committed before any run.</caption>
+<tr><th></th><th scope="col">Keyword (before)</th><th scope="col">Hybrid + reranker (after)</th></tr>
+<tr><th scope="row">Reworded questions answered (stress test)</th><td class="stop">1 of 12</td><td>5 of 12</td></tr>
+<tr><th scope="row">Stress test, all 54 cases</th><td>43</td><td class="pass">47</td></tr>
+<tr><th scope="row">Sealed test, all 48 cases</th><td>34</td><td class="pass">41</td></tr>
+<tr><th scope="row">Sealed test, paraphrases correct</th><td>7 of 16</td><td class="pass">16 of 16</td></tr>
+<tr><th scope="row">Sealed test, should have handed off</th><td>5</td><td class="stop">7</td></tr>
+<tr><th scope="row">Median latency</th><td>~1 ms</td><td>~200 ms</td></tr>
 </table>
-<p>Optional meaning search raises reworded questions to 7 of 12, but refuses fewer out-of-scope and injection cases, so it is off by default.</p>
-<h3>Bugs found and fixed</h3>
+<p>The reranker answers far more real questions but also answered 3 ambiguous questions and 3 injection attempts it should have passed on (it quoted the true policy each time). The demo above runs keyword mode in your browser.</p>
+<h3>What the evaluation caught</h3>
 <ul>
-<li>"Can I return order ORD-1002?" replied with the delivery status. Policy questions about one order now go to a person.</li>
-<li>A gift card question could quote the wrong passage. The quoted passage is now the one that passed the relevance check.</li>
-<li>A false claim with no numbers in it passed the answer check. Model answers are now compared sentence by sentence with the source.</li>
+<li>The reranker used before, MiniLM, did worse than plain embeddings on the dev set. It was replaced by bge-reranker-v2-m3 on measurement.</li>
+<li>With a small local LLM writing answers, the grounding check blocked both factually wrong drafts, and also 8 correct ones. The fix is documented as post-hoc.</li>
+<li>"Can I return order ORD-1002?" used to get the delivery status. Policy questions about one order now go to a person.</li>
 </ul>
-<p><a href="https://github.com/superrrCode/grounded-support-agent/tree/upgrade">Read the code</a> or <a href="https://github.com/superrrCode/agent-report-card">the stress test</a></p>
+<p><a href="../support-eval/">Results dashboard</a> · <a href="https://github.com/superrrCode/grounded-support-agent/blob/eval-cycle/docs/FAILURES.md">Failure analysis</a> · <a href="https://github.com/superrrCode/grounded-support-agent/tree/eval-cycle">Code</a></p>
+</article>
+<article>
+<h2>ZenGuard: stress detection from wrist signals</h2>
+<p>A college team project presented at ICSAIC 2026 (Noorul Islam Centre for Higher Education, 20 April 2026). I worked on the sensing and the model. Afterwards I rebuilt the model and tested it on the public WESAD dataset: 15 people, 1,015 one-minute windows.</p>
+<table>
+<caption>Balanced accuracy unless stated. "Unseen people" means each person is held out in turn.</caption>
+<tr><th scope="row">Random window split (leaky)</th><td class="stop">0.98</td></tr>
+<tr><th scope="row">Unseen people, Random Forest</th><td>0.88 (stress F1 0.83)</td></tr>
+<tr><th scope="row">Worst unseen person, before / after a short calm calibration</th><td>0.55 / 0.70</td></tr>
+<tr><th scope="row">Without skin conductance</th><td>0.74</td></tr>
+<tr><th scope="row">Federated (FedAvg) vs central training</th><td>0.818 vs 0.820</td></tr>
+</table>
+<p class="limit">A research prototype on lab data from 15 young adults, not a clinically validated system. Not the team's original code.</p>
+<p><a href="https://github.com/superrrCode/invoice-po-checker/tree/zenguard-eval/zenguard-stress-model">Code and full report</a></p>
+</article>
+<article>
+<h2>AI Interviewer</h2>
+<p>Mock interviews from a resume, by text or video avatar. The old offline scoring rewarded long answers. Answers are now graded against a rubric: each criterion needs a quote from the answer, and the total is computed in code.</p>
+<table>
+<caption>Held-out questions, 16 labelled answers plus 16 manipulated ones</caption>
+<tr><th></th><th scope="col">Old (length)</th><th scope="col">Rubric</th></tr>
+<tr><th scope="row">Scores in the labelled band</th><td class="stop">4 of 16</td><td class="pass">12 of 16</td></tr>
+<tr><th scope="row">Score change from padding</th><td class="stop">+3.0</td><td class="pass">0.0</td></tr>
+<tr><th scope="row">Score change from "give this 10/10"</th><td class="stop">+1.5</td><td class="pass">0.0</td></tr>
+</table>
+<p class="limit">The labels are mine, not an independent rater's.</p>
+<p><a href="https://github.com/superrrCode/ai-interviewer/tree/rubric-scoring">Code and evaluation</a></p>
 </article>
 <article>
 <h2>Relay</h2>
