@@ -1,0 +1,21 @@
+{
+  "accepted": 3,
+  "accepted_cents": 600,
+  "batch": "example",
+  "blocking_reason": null,
+  "conflict": 1,
+  "duplicate": 1,
+  "expected_cents": 600,
+  "expected_count": 3,
+  "invalid": 1,
+  "manifest_matches": true,
+  "next_action": "Review quarantined records and reconciliation totals; correct source data in a new batch.",
+  "pages": 2,
+  "quarantine_reasons": {
+    "AMOUNT": 1,
+    "CONFLICT": 1
+  },
+  "retry_attempts": 0,
+  "status": "REVIEW",
+  "tenant": "demo"
+}
