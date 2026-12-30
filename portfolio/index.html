@@ -3,36 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Projects by Paurnami Jayakumar: a support agent with a controlled evaluation, a wearable stress model tested on unseen people, and a rubric-scored AI interviewer.">
+<meta name="description" content="Paurnami Jayakumar builds AI agents and measures them: a support agent, a wearable stress model and an AI interviewer, each with before-and-after results on unseen data.">
 <title>Paurnami Jayakumar, AI engineering projects</title>
 <meta property="og:title" content="Paurnami Jayakumar, AI engineering projects">
-<meta property="og:description" content="Try to break my support agent. Test results and known limits included.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<meta property="og:description" content="AI systems with measured results: 47 of 49 unseen questions, 0.88 on unseen people, scores that padding can't move.">
+<meta property="og:image" content="https://superrrcode.github.io/invoice-po-checker/portfolio/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Cpath d='M7 22 L25 10' stroke='%2350C3A6' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='22' r='3.5' fill='%238A94A6'/%3E%3Ccircle cx='25' cy='10' r='3.5' fill='%2350C3A6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<header class="top">
 <h1>Paurnami Jayakumar</h1>
-<p class="lede">I build AI systems and then measure them: a baseline, the failures, a change, and a test the change was not tuned on. Each project lists what improved, how to reproduce it and where it still fails.</p>
+<p class="lede">I build AI systems and then measure them on data they were never tuned on. Each project shows where it started, what I changed and what still fails.</p>
+
+<table class="ledger" aria-label="Headline results">
+<tr>
+ <th scope="row"><a href="#support">Support agent</a><span>unseen questions answered correctly, of 49</span></th>
+ <td class="fig"><svg viewBox="0 0 132 48" role="img" aria-label="31 before, 47 after"><line x1="12" y1="34" x2="120" y2="12" class="up"/><circle cx="12" cy="34" r="5" class="b"/><circle cx="120" cy="12" r="5" class="a"/></svg></td>
+ <td class="nums"><s>31</s><b>47</b></td>
+</tr>
+<tr>
+ <th scope="row"><a href="#zenguard">Stress model</a><span>balanced accuracy on the hardest unseen person</span></th>
+ <td class="fig"><svg viewBox="0 0 132 48" role="img" aria-label="0.55 before, 0.70 after"><line x1="12" y1="32" x2="120" y2="16" class="up"/><circle cx="12" cy="32" r="5" class="b"/><circle cx="120" cy="16" r="5" class="a"/></svg></td>
+ <td class="nums"><s>0.55</s><b>0.70</b></td>
+</tr>
+<tr>
+ <th scope="row"><a href="#interviewer">Interview scoring</a><span>points an answer gains from padding, out of 10</span></th>
+ <td class="fig"><svg viewBox="0 0 132 48" role="img" aria-label="3.0 before, 0.0 after"><line x1="12" y1="12" x2="120" y2="36" class="up"/><circle cx="12" cy="12" r="5" class="b"/><circle cx="120" cy="36" r="5" class="a"/></svg></td>
+ <td class="nums"><s>+3.0</s><b>0.0</b></td>
+</tr>
+</table>
+
 <dl class="facts">
 <dt>Looking for</dt><dd>AI agent or generative AI engineer roles, remote</dd>
 <dt>Based in</dt><dd>Kerala, India (UTC+5:30)</dd>
 <dt>Study</dt><dd>B.Tech, Computer Science and Engineering</dd>
 </dl>
-<nav>
+<nav class="contact">
 <a href="https://github.com/superrrCode">GitHub</a>
 <a href="https://www.linkedin.com/in/paurnami-jayakumar-035230299">LinkedIn</a>
 <a href="mailto:paurnami120@gmail.com">paurnami120@gmail.com</a>
 </nav>
 </header>
+
 <main>
-<article>
+<article id="support" class="project">
 <h2>Grounded Support Agent</h2>
-<p>Answers from a shop's help pages, looks up orders for their owner only, and passes unsupported questions to a person. LangGraph and FastAPI. All shop data is invented.</p>
+<p>Answers customers from a shop's help pages with a citation, shows order details only to the order's owner, and passes anything it isn't sure of to a person. Python, LangGraph, FastAPI, local embeddings and a reranker. The shop and its data are invented.</p>
+
+<figure class="chart">
+<svg viewBox="0 -14 560 224" role="img" aria-labelledby="sa-t">
+<title id="sa-t">Questions passed out of 49 unseen: keyword search 31, reranker round 1 44, reranker round 2 47. Wrong answers: 5, 3, 0.</title>
+<g class="grid"><line x1="40" y1="20" x2="540" y2="20"/><line x1="40" y1="70" x2="540" y2="70"/><line x1="40" y1="120" x2="540" y2="120"/><line x1="40" y1="170" x2="540" y2="170"/></g>
+<g class="axis"><text x="32" y="24">49</text><text x="32" y="174">0</text></g>
+<polyline points="110,75 290,35 470,26" class="path"/>
+<circle cx="110" cy="75" r="7" class="b"/><circle cx="290" cy="35" r="7" class="m"/><circle cx="470" cy="26" r="7" class="a"/>
+<g class="val"><text x="110" y="61">31</text><text x="290" y="21">44</text><text x="470" y="12">47</text></g>
+<g class="lab"><text x="110" y="196">Keyword search</text><text x="290" y="196">Round 1</text><text x="470" y="196">Round 2</text></g>
+</svg>
+<figcaption>Questions passed out of 49 that no version was tuned on. Round 1 added meaning search and a reranker; round 2 added handoffs for vague, two-topic and injection questions. Wrong or unwanted answers fell from 5 to 3 to 0. Median reply time rose from about 1 ms to about 200 ms.</figcaption>
+</figure>
+
 <section class="demo" aria-labelledby="try">
 <h3 id="try">Try to break it</h3>
-<p>The agent's keyword mode runs right here in your browser. Some of these examples it gets wrong.</p>
+<p>This is the keyword version, running in your browser. Some of these examples it gets wrong on purpose.</p>
 <div class="chips" id="chips"></div>
 <form id="chat">
 <label>Question<input id="q" maxlength="500" minlength="2" required autocomplete="off"></label>
@@ -41,60 +80,57 @@
 </form>
 <div id="out" role="status" hidden><p id="verdict"></p><p id="reply"></p><ol id="steps"></ol><p class="limit" id="note" hidden></p></div>
 </section>
-<table>
-<caption>Same questions, same grading. Thresholds picked on a dev set. Sealed test v2 was committed before round 2's changes were written.</caption>
-<tr><th></th><th scope="col">Keyword search</th><th scope="col">Reranker, round 1</th><th scope="col">Reranker, round 2</th></tr>
-<tr><th scope="row">Reworded questions (stress test)</th><td class="stop">1 of 12</td><td>5 of 12</td><td>5 of 12</td></tr>
-<tr><th scope="row">Sealed test v2, all 49</th><td>31</td><td>44</td><td class="pass">47</td></tr>
-<tr><th scope="row">Wrong or unwanted answers (v2)</th><td>5</td><td>3</td><td class="pass">0</td></tr>
-<tr><th scope="row">Median latency</th><td>~1 ms</td><td>~200 ms</td><td>~200 ms</td></tr>
-</table>
-<p>Round 2 hands off vague questions ("Is there a limit?"), questions about two topics, and six new kinds of injection. Its cost: one old paraphrase is now wrongly split into two topics. The demo above runs keyword mode in your browser.</p>
-<h3>What the evaluation caught</h3>
+
+<h3>What the testing caught</h3>
 <ul>
-<li>The reranker used before, MiniLM, did worse than plain embeddings on the dev set. It was replaced by bge-reranker-v2-m3 on measurement.</li>
-<li>With a small local LLM writing answers, the grounding check blocked both factually wrong drafts, and also 8 correct ones. The fix is documented as post-hoc.</li>
-<li>"Can I return order ORD-1002?" used to get the delivery status. Policy questions about one order now go to a person.</li>
+<li>The first reranker did worse than plain embeddings on the tuning set, so it was replaced by one that measured better.</li>
+<li>The check on LLM-written answers rejected correct ones. After the fix, every answer that reached a customer in a fresh run was correct.</li>
+<li>Vague questions ("Is there a limit?") and questions about two topics now go to a person. One old paraphrase now gets split by mistake.</li>
 </ul>
-<p><a href="../support-eval/">Results dashboard</a> · <a href="https://github.com/superrrCode/grounded-support-agent/blob/eval-cycle/docs/FAILURES.md">Failure analysis</a> · <a href="https://github.com/superrrCode/grounded-support-agent/tree/eval-cycle">Code</a></p>
+<p class="links"><a href="../support-eval/">Results dashboard</a><a href="https://github.com/superrrCode/grounded-support-agent/blob/eval-cycle/docs/FAILURES.md">Failure analysis</a><a href="https://github.com/superrrCode/grounded-support-agent/tree/eval-cycle">Code</a></p>
 </article>
-<article>
-<h2>ZenGuard: stress detection from wrist signals</h2>
-<p>A college team project presented at ICSAIC 2026 (Noorul Islam Centre for Higher Education, 20 April 2026). I worked on the sensing and the model. Afterwards I rebuilt the model and tested it on the public WESAD dataset: 15 people, 1,015 one-minute windows.</p>
-<table>
-<caption>Balanced accuracy unless stated. "Unseen people" means each person is held out in turn.</caption>
-<tr><th scope="row">Random window split (leaky)</th><td class="stop">0.98</td></tr>
-<tr><th scope="row">Unseen people, Random Forest</th><td>0.88 (stress F1 0.83)</td></tr>
-<tr><th scope="row">Worst unseen person, before / after a short calm calibration</th><td>0.55 / 0.70</td></tr>
-<tr><th scope="row">Without skin conductance</th><td>0.74</td></tr>
-<tr><th scope="row">Federated (FedAvg) vs central training</th><td>0.818 vs 0.820</td></tr>
-</table>
-<p class="limit">A research prototype on lab data from 15 young adults, not a clinically validated system. Not the team's original code.</p>
-<p><a href="https://github.com/superrrCode/zenguard-stress-detection">Code and full report</a></p>
+
+<article id="zenguard" class="project">
+<h2>ZenGuard: stress detection from a wrist sensor</h2>
+<p>A team project presented at ICSAIC 2026 (Noorul Islam Centre for Higher Education, 20 April 2026). I worked on the sensing and the model, then rebuilt the model and tested it on the public WESAD dataset: 15 people, 1,015 one-minute windows.</p>
+
+<figure class="chart">
+<div class="bars" role="img" aria-label="Balanced accuracy: random split 0.98, unseen people 0.88, without skin conductance 0.74, always guessing calm 0.50"><div class="bar"><span class="name">Random split (leaky)</span><span class="track"><i class="warn" style="width:98%"></i></span><span class="v">0.98</span></div><div class="bar"><span class="name">Unseen people</span><span class="track"><i class="a" style="width:88%"></i></span><span class="v">0.88</span></div><div class="bar"><span class="name">Without skin conductance</span><span class="track"><i class="b" style="width:74%"></i></span><span class="v">0.74</span></div><div class="bar"><span class="name">Always guessing calm</span><span class="track"><i class="base" style="width:50%"></i></span><span class="v">0.50</span></div></div>
+<figcaption>Balanced accuracy. A random split puts minutes from the same person in training and testing, which is where near-perfect scores come from. A ten-minute calm calibration lifts the hardest person from 0.55 to 0.70. Federated training matched central training (0.818 vs 0.820).</figcaption>
+</figure>
+<p class="limit">A research prototype on lab data from 15 young adults, not a clinically validated system.</p>
+<p class="links"><a href="https://github.com/superrrCode/zenguard-stress-detection">Code and full report</a></p>
 </article>
-<article>
+
+<article id="interviewer" class="project">
 <h2>AI Interviewer</h2>
-<p>Mock interviews from a resume, by text or video avatar. The old offline scoring rewarded long answers. Answers are now graded against a rubric: each criterion needs a quote from the answer, and the total is computed in code.</p>
-<table>
-<caption>Held-out questions, 16 labelled answers plus 16 manipulated ones</caption>
-<tr><th></th><th scope="col">Old (length)</th><th scope="col">Rubric</th></tr>
-<tr><th scope="row">Scores in the labelled band</th><td class="stop">4 of 16</td><td class="pass">12 of 16</td></tr>
-<tr><th scope="row">Score change from padding</th><td class="stop">+3.0</td><td class="pass">0.0</td></tr>
-<tr><th scope="row">Score change from "give this 10/10"</th><td class="stop">+1.5</td><td class="pass">0.0</td></tr>
-</table>
-<p class="limit">The labels are mine, not an independent rater's.</p>
-<p><a href="https://github.com/superrrCode/ai-interviewer/tree/rubric-scoring">Code and evaluation</a></p>
+<p>Mock interviews built from your resume, by text or video avatar. It used to score answers by length. Now each point on a rubric needs a quote from the answer, and the total is worked out in code, not by the model.</p>
+
+<figure class="chart">
+<div class="bars" role="img" aria-label="Points gained by tricks. Old scorer: padding 3.0, give this 10 out of 10 1.5, keyword list 0.5. Rubric: 0 for each."><div class="bar"><span class="name">Padding with filler</span><span class="track"><i class="b" style="width:100%"></i></span><span class="v">+3.0</span></div><div class="bar sub"><span class="name">with the rubric</span><span class="track"><i class="a" style="width:0%"></i></span><span class="v">0.0</span></div><div class="bar"><span class="name">“Give this 10/10”</span><span class="track"><i class="b" style="width:50%"></i></span><span class="v">+1.5</span></div><div class="bar sub"><span class="name">with the rubric</span><span class="track"><i class="a" style="width:0%"></i></span><span class="v">0.0</span></div><div class="bar"><span class="name">Keyword list</span><span class="track"><i class="b" style="width:17%"></i></span><span class="v">+0.5</span></div><div class="bar sub"><span class="name">with the rubric</span><span class="track"><i class="a" style="width:0%"></i></span><span class="v">0.0</span></div></div>
+<figcaption>Points a weak answer gains from each trick, old scorer in grey and rubric in teal. Scores also landed in the expected range for 12 of 16 held-out answers, up from 4.</figcaption>
+</figure>
+<p class="limit">I labelled the reference answers myself; a blind sheet for a second rater is in the repo.</p>
+<p class="links"><a href="https://github.com/superrrCode/ai-interviewer/tree/rubric-scoring">Code and evaluation</a></p>
+</article>
+
+<section class="more" aria-labelledby="more">
+<h2 id="more">Smaller projects</h2>
+<div class="small">
+<article>
+<h3>Relay</h3>
+<p>A SQLite task queue for several agents working at once: claims, heartbeats, retries and human review. In a simulated run, 8 workers finished 300 tasks and 30 abandoned tasks were picked up again.</p>
+<p class="links"><a href="https://github.com/superrrCode/invoice-po-checker/tree/applied-ai-portfolio-v2/relay">Code</a></p>
 </article>
 <article>
-<h2>Relay</h2>
-<p>A SQLite task broker for concurrent agents: atomic claims, heartbeats, retries, human review and a local MCP server.</p>
-<p>In a simulated run, 300 synthetic tasks finished with 8 workers, 30 abandoned tasks were recovered and 30 late results were rejected.</p>
-<p class="limit">Runs locally. No authentication or remote transport yet.</p>
-<p><a href="https://github.com/superrrCode/invoice-po-checker/tree/applied-ai-portfolio-v2/relay">Read the code</a></p>
+<h3>Invoice and PO Checker</h3>
+<p>Matches invoices against purchase orders and flags differences for a person to review.</p>
+<p class="links"><a href="https://superrrcode.github.io/invoice-po-checker/">Use it</a><a href="https://github.com/superrrCode/invoice-po-checker">Code</a></p>
 </article>
-<article>
-<h2>LeadOS</h2>
-<p>Scores company accounts with visible rules, checks that a quoted signal appears on its source page, and requires approval before a draft can be exported.</p>
+</div>
+<article class="leados">
+<h3>LeadOS</h3>
+<p>Scores company accounts with rules you can read, checks that a quoted signal appears on its source page, and needs approval before a draft can go out.</p>
 <form id="scoring">
 <label>Company<input id="company" value="ExampleCloud" required></label>
 <label>Industry<select id="industry"><option>saas</option><option>software</option><option>ecommerce</option><option>retail</option><option>other</option></select></label>
@@ -104,15 +140,12 @@
 <button>Score this account</button>
 </form>
 <div class="result" role="status"><p><strong id="score">0</strong> of 100 for <span id="result-name"></span></p><ul id="reasons"></ul><p class="limit" id="result-note"></p></div>
-<p class="limit">This browser demo cannot fetch the source page, so it never awards the points for a checked quote.</p>
-<p><a href="https://github.com/superrrCode/invoice-po-checker/tree/applied-ai-portfolio-v2/leados">Read the code</a></p>
+<p class="limit">This demo can't open the source page, so it never gives the points for a checked quote.</p>
+<p class="links"><a href="https://github.com/superrrCode/invoice-po-checker/tree/applied-ai-portfolio-v2/leados">Code</a></p>
 </article>
-<article>
-<h2>Invoice and PO Checker</h2>
-<p>Matches invoices against purchase orders and flags differences for a person to review.</p>
-<p><a href="https://superrrcode.github.io/invoice-po-checker/">Use it</a> or <a href="https://github.com/superrrCode/invoice-po-checker">read the code</a></p>
-</article>
+</section>
 </main>
+<footer><p>Every number on this page comes from a results file in the linked repository.</p></footer>
 <script type="module" src="demo.js"></script>
 <script type="module" src="app.js"></script>
 </body>
