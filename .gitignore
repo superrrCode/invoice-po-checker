@@ -2,3 +2,7 @@ node_modules/
 .DS_Store
 __pycache__/
 *.db
+
+# never commit WESAD-derived data
+*.npz
+package-lock.json
